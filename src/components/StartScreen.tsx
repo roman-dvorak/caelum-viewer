@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { SOURCE_TYPES } from "../data/factory";
 import { bookmarkHref, isLike, removeBookmark, setBookmarkNote, useBookmarks, type Bookmark, type Like } from "../lib/bookmarks";
 import { DEVELOPER_NAME, DEVELOPER_URL, DOCS_URL, REPO_URL, VIEWER_DOCS_URL } from "../lib/brand";
 import { ago, t, tMaybe } from "../lib/i18n";
 import { clearRecent, forgetSource, loadRecent, togglePin, type RecentSource } from "../lib/recent";
 import { Icon } from "./Icon";
 import { utcDate, utcTime } from "../lib/time";
-import { buildSearch, type ViewParams } from "../lib/urlState";
 import { LangSwitch } from "./LangSwitch";
+import { OpenSource } from "./OpenSource";
 
 const FEATURES = ["overview", "likes", "bookmarks", "timeline", "timelapse", "live", "charts", "filters", "raw"] as const;
 
@@ -25,19 +24,7 @@ const KEYS: [string, Parameters<typeof t>[0]][] = [
 ];
 
 export function StartScreen({ error }: { error?: string }) {
-  const [mode, setMode] = useState<"catalog" | "direct">("catalog");
-  const [p, setP] = useState<ViewParams>({ type: "http-index" });
   const [recent, setRecent] = useState<RecentSource[]>(loadRecent);
-  const set = (patch: Partial<ViewParams>) => setP((x) => ({ ...x, ...patch }));
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const params: ViewParams =
-      mode === "catalog"
-        ? { catalog: p.catalog }
-        : { type: p.type, source: p.source, endpoint: p.endpoint, bucket: p.bucket, prefix: p.prefix, name: p.name, link: p.link };
-    location.search = buildSearch(params);
-  };
 
   const base = `${location.origin}${location.pathname}`;
 
@@ -111,87 +98,7 @@ export function StartScreen({ error }: { error?: string }) {
           <Likes />
           <Bookmarks />
 
-          <form onSubmit={submit} className="panel open-form">
-            <h2>{recent.length ? t("start.openOther") : t("start.open")}</h2>
-            <div className="segmented" role="tablist">
-              <button type="button" role="tab" aria-selected={mode === "catalog"} className={mode === "catalog" ? "on" : ""} onClick={() => setMode("catalog")}>
-                {t("start.modeCatalog")}
-              </button>
-              <button type="button" role="tab" aria-selected={mode === "direct"} className={mode === "direct" ? "on" : ""} onClick={() => setMode("direct")}>
-                {t("start.modeDirect")}
-              </button>
-            </div>
-
-            {mode === "catalog" ? (
-              <label>
-                {t("start.catalogUrl")}
-                <input required type="url" placeholder="https://example.org/cameras.json" value={p.catalog ?? ""} onChange={(e) => set({ catalog: e.target.value })} />
-                <span className="hint">
-                  {t("start.catalogHint")} <a href="./examples/cameras.json">{t("start.catalogExample")}</a>.
-                </span>
-              </label>
-            ) : (
-              <>
-                <fieldset className="source-types">
-                  <legend>{t("start.sourceType")}</legend>
-                  {SOURCE_TYPES.map((st) => (
-                    <label key={st.value} className={`source-type${p.type === st.value ? " on" : ""}`}>
-                      <input type="radio" name="type" value={st.value} checked={p.type === st.value} onChange={() => set({ type: st.value })} />
-                      <span className="source-type-label">{t(`source.${st.value}`)}</span>
-                      <span className="hint">{t(`source.${st.value}.hint`)}</span>
-                    </label>
-                  ))}
-                </fieldset>
-                {p.type === "s3" ? (
-                  <div className="field-grid">
-                    <label className="span-2">
-                      {t("start.endpoint")}
-                      <input required type="url" placeholder="https://s3.example.org" value={p.endpoint ?? ""} onChange={(e) => set({ endpoint: e.target.value })} />
-                    </label>
-                    <label>
-                      {t("start.bucket")}
-                      <input required placeholder="allsky" value={p.bucket ?? ""} onChange={(e) => set({ bucket: e.target.value })} />
-                    </label>
-                    <label>
-                      {t("start.prefix")}
-                      <input placeholder="camera01/" value={p.prefix ?? ""} onChange={(e) => set({ prefix: e.target.value })} />
-                    </label>
-                  </div>
-                ) : (
-                  <label>
-                    {p.type === "caelum" ? t("start.cameraIp") : t("start.directoryUrl")}
-                    <input
-                      required
-                      type={p.type === "caelum" ? "text" : "url"}
-                      placeholder={p.type === "caelum" ? "192.168.1.50" : "https://data.example.org/camera01/"}
-                      value={p.source ?? ""}
-                      onChange={(e) => set({ source: e.target.value })}
-                    />
-                  </label>
-                )}
-                <div className="field-grid">
-                  <label>
-                    <span>
-                      {t("start.name")} <span className="optional">· {t("start.optional")}</span>
-                    </span>
-                    <input value={p.name ?? ""} onChange={(e) => set({ name: e.target.value })} />
-                  </label>
-                  <label>
-                    <span>
-                      {t("start.cameraLink")} <span className="optional">· {t("start.optional")}</span>
-                    </span>
-                    <input type="url" placeholder="http://allsky.local:8000/" value={p.link ?? ""} onChange={(e) => set({ link: e.target.value })} />
-                  </label>
-                </div>
-              </>
-            )}
-            <div className="form-foot">
-              <span className="hint">{t("start.cors")}</span>
-              <button className="btn primary" type="submit">
-                {t("start.submit")}
-              </button>
-            </div>
-          </form>
+          <OpenSource title={recent.length ? t("start.openOther") : t("start.open")} />
 
           {recent.length === 0 && (
             <p className="hint recent-empty">{t("start.recentEmpty")}</p>

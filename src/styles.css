@@ -465,3 +465,30 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; text-align: cent
 .likes li:hover .like-remove, .likes .like-remove:focus-visible { opacity: 1; }
 .likes .like-remove:hover { color: var(--error); }
 @media (hover: none) { .likes .like-remove { opacity: 1; } }
+
+/* open a source: one address, type recognised; the gear sets it by hand */
+.start .field { display: flex; flex-direction: column; gap: 6px; }
+.start .field > label { color: var(--ink-muted); font-size: 13px; font-weight: 500; }
+.address-row { display: flex; gap: 8px; }
+.address-row input { flex: 1; min-width: 0; color: var(--ink); padding: 8px 10px; }
+.address-row .gear { display: inline-flex; align-items: center; justify-content: center; width: 38px; flex: none; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-300); color: var(--ink-muted); cursor: pointer; }
+.address-row .gear:hover { color: var(--ink); border-color: var(--sky); }
+.address-row .gear .icon { width: 18px; height: 18px; }
+.detect-error { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+.detect-error .link { white-space: nowrap; }
+.source-dialog { max-width: min(620px, calc(100vw - 32px)); width: 100%; }
+.source-dialog p { margin: 0; }
+.source-dialog .open-form { gap: 14px; }
+.source-dialog label { display: flex; flex-direction: column; gap: 6px; color: var(--ink-muted); font-size: 13px; font-weight: 500; }
+.source-dialog label input { color: var(--ink); padding: 8px 10px; font-weight: 400; }
+.source-dialog label input:disabled { opacity: 0.5; }
+.source-dialog .source-type { position: relative; gap: 2px; padding: 10px 12px 10px 34px; background: var(--surface-300); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); cursor: pointer; }
+.source-dialog .source-type:hover { border-color: var(--border); }
+.source-dialog .source-type.on { border-color: var(--sky); background: var(--sky-surface); }
+.source-dialog .source-types label:first-of-type { grid-column: span 2; }
+.dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+.dialog-foot .btn { padding: 8px 20px; }
+@media (max-width: 640px) {
+  .source-dialog .source-types label:first-of-type { grid-column: auto; }
+}
+.source-dialog form.open-form { justify-content: flex-start; }

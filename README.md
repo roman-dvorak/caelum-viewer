@@ -66,6 +66,13 @@ camera of the catalog (in the overview while a camera is enlarged), `Home/End`, 
 
 ## Usage
 
+On the start screen one address is enough: a catalog (`cameras.json`), a camera's data
+directory, an S3 bucket URL (with a prefix as its path), a camera's IP address or a viewer
+link. The viewer asks the server what it is ([src/data/detect.ts](src/data/detect.ts)): a
+camera API on a local address, the uploader's `manifest.json` or a `cameras.json` in the
+directory, an S3 `ListObjectsV2` answer, or a directory listing. The gear next to the field
+sets the type and every field by hand (endpoint + bucket for S3, name, camera link).
+
 Direct source:
 
 ```
